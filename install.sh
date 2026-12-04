@@ -27,7 +27,7 @@ case "$arch" in
 esac
 
 echo "Fetching latest release info..."
-tag="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" | grep -m1 '"tag_name"' | cut -d '"' -f4)"
+tag="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases" | grep -m1 '"tag_name"' | cut -d '"' -f4)"
 if [ -z "$tag" ]; then
   echo "Could not determine latest release tag" >&2
   exit 1
@@ -51,6 +51,10 @@ else
   sudo mv "$tmpdir/$BIN_NAME" "$INSTALL_DIR/$BIN_NAME"
 fi
 chmod +x "$INSTALL_DIR/$BIN_NAME"
+
+if [ "$goos" = "darwin" ]; then
+  xattr -d com.apple.quarantine "$INSTALL_DIR/$BIN_NAME" 2>/dev/null || true
+fi
 
 echo "Installed ${BIN_NAME} ${tag} to ${INSTALL_DIR}/${BIN_NAME}"
 "$INSTALL_DIR/$BIN_NAME" --help >/dev/null 2>&1 || true
